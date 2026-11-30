@@ -1,0 +1,160 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chatshelf · your chat history, in buckets</title><meta name="theme-color" content="#07060d">
+<style>
+:root{--bg:#07060d;--g:rgba(255,255,255,.06);--gb:rgba(255,255,255,.14);--tx:#f2eefc;--mu:#9b94b5;--gold:#f5c25b;--vio:#8b5cf6;--mag:#e84dd0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 600px at 0% -10%,rgba(139,92,246,.35),transparent 60%),radial-gradient(700px 500px at 100% 100%,rgba(245,194,91,.15),transparent 60%),var(--bg);color:var(--tx);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:380px minmax(0,1fr);gap:14px;padding:14px;height:100dvh}
+.panel{background:var(--g);border:1px solid var(--gb);border-radius:24px;backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--gb)}
+.logo{width:30px;height:30px;border-radius:10px;background:conic-gradient(from 200deg,var(--gold),var(--mag),var(--vio),var(--gold));box-shadow:0 0 24px rgba(139,92,246,.6)}
+h1{font-size:17px;margin:0;font-weight:650}h1 small{display:block;font-size:11px;color:var(--mu);font-weight:400}
+.sp{flex:1}.ic{background:var(--g);border:1px solid var(--gb);border-radius:12px;padding:7px 11px;font-size:13px}.ic:hover{background:rgba(255,255,255,.12)}
+.ic.pri{background:linear-gradient(135deg,var(--vio),var(--mag));border:0;font-weight:650}
+.search{margin:10px 14px 4px;background:rgba(0,0,0,.3);border:1px solid var(--gb);border-radius:14px;padding:10px 14px;outline:none}
+.tools{display:flex;gap:6px;padding:6px 14px 10px;flex-wrap:wrap}
+#tree{flex:1;overflow:auto;padding:4px 10px 14px}
+.bk{margin:6px 0;border:1px solid var(--gb);border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));overflow:hidden}
+.bk.over>.bh{background:rgba(245,194,91,.2)}
+.bh{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;user-select:none}
+.dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 10px currentColor;background:currentColor}
+.bh b{font-weight:600}.cnt{margin-left:auto;font-size:12px;color:var(--mu)}
+.car{transition:transform .2s;color:var(--mu);font-size:11px}.open>.bh .car{transform:rotate(90deg)}
+.bb{display:none;padding:0 6px 8px}.open>.bb{display:block}
+.sf{margin:2px 0 2px 8px;border-left:1px solid var(--gb)}.sf>.bh{padding:6px 10px;font-size:13.5px;color:#d9d2f0}
+.sf.over>.bh{background:rgba(245,194,91,.2)}
+.cv{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-radius:10px;font-size:13px;cursor:pointer;margin-left:8px}
+.cv:hover,.cv.sel{background:rgba(255,255,255,.1)}.cv span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.cv i{font-style:normal;font-size:11px;color:var(--mu)}
+.mini{background:none;border:0;color:var(--mu);font-size:12px;padding:2px 6px}
+#read{overflow:auto;padding:22px 26px;flex:1}
+.empty{margin:auto;text-align:center;color:var(--mu);max-width:440px;padding:40px 10px}.empty h2{color:var(--tx);font-size:24px;margin:0 0 8px}
+.empty .ic{margin:6px 3px}
+.rh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.rh h2{margin:0;font-size:20px;flex:1 1 100%}
+select{background:rgba(0,0,0,.4);border:1px solid var(--gb);border-radius:10px;padding:6px 8px}
+.m{padding:11px 14px;border-radius:16px;margin:8px 0;white-space:pre-wrap;word-wrap:break-word;max-width:760px;border:1px solid var(--gb)}
+.m.user{background:linear-gradient(135deg,rgba(139,92,246,.4),rgba(232,77,208,.3));margin-left:auto}.m.assistant{background:var(--g)}
+mark{background:rgba(245,194,91,.35);color:inherit;border-radius:4px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 8px;font-size:12px;color:var(--mu)}
+.back{display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(20,14,36,.95);border:1px solid var(--gb);padding:10px 16px;border-radius:14px;display:none;z-index:50}
+@media(max-width:860px){.app{grid-template-columns:1fr;padding:8px}#rp{position:fixed;inset:8px;z-index:20;transform:translateX(110%);transition:transform .3s;background:rgba(14,10,26,.95)}#rp.open{transform:none}.back{display:inline-block}#read{padding:16px}}
+</style></head><body>
+<div class="app">
+<aside class="panel" id="lp">
+ <header><div class="logo"></div><h1>Chatshelf<small>your chat history, in buckets</small></h1><div class="sp"></div><button class="ic pri" id="imp">Import</button></header>
+ <input class="search" id="s" placeholder="Search titles and chat text…">
+ <div class="tools"><button class="ic" id="nb">+ Bucket</button><button class="ic" id="ai" title="Ask AI to place chats stuck in Unsorted">✨ AI sort Unsorted</button><button class="ic" id="exp">Export</button><button class="ic" id="rst">Reset</button></div>
+ <div class="stat" id="stat"></div>
+ <div id="tree"></div>
+</aside>
+<main class="panel" id="rp"><header><button class="ic back" id="bk">← Back</button><div style="font-weight:650" id="rt">Reader</div></header><div id="read"></div></main>
+</div>
+<input type="file" id="file" multiple accept=".json,.zip,.txt,.md" style="display:none">
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const COL=['#8b5cf6','#e84dd0','#f5c25b','#2dd4bf','#60a5fa','#fb7185','#a3e635','#fb923c','#c084fc'];
+const RULES={ 'Coding & Tech':'code python javascript react api bug error function server deploy github html css sql database linux script app build npm docker ai model prompt cloud website',
+ 'Writing & Content':'write essay email draft caption script story rewrite blog post poem lyrics copy tweet thread summary proofread letter',
+ 'Business & Money':'business client invoice marketing sales pricing revenue startup customer budget tax contract seo ads offer brand pitch invest',
+ 'Research & Learning':'explain research history science why how what study learn course theory difference meaning compare analysis paper',
+ 'Music & Creative':'song beat music suno lyrics video design image logo art film shorts animation voice album mix cover',
+ 'Life & Personal':'health workout recipe travel trip gift family friend dating advice mental sleep diet move home job resume interview'};
+let S=JSON.parse(localStorage.getItem('chatshelf')||'null')||{b:[],c:[]};
+const save=()=>localStorage.setItem('chatshelf',JSON.stringify(S));
+let sel=null,q='';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',2600)};
+/* IndexedDB for full text */
+const idb=new Promise((res,rej)=>{const r=indexedDB.open('chatshelf',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(m,f)=>{const d=await idb;return new Promise((res,rej)=>{const t=d.transaction('t',m),o=f(t.objectStore('t'));t.oncomplete=()=>res(o&&o.result);t.onerror=()=>rej(t.error)})};
+const putT=(id,v)=>tx('readwrite',s=>s.put(v,id));const getT=id=>tx('readonly',s=>s.get(id));
+const allT=()=>tx('readonly',s=>s.getAll());const clrT=()=>tx('readwrite',s=>s.clear());
+let TEXT={};
+/* classify */
+function classify(title,body){const h=(title+' '+(title+' ').repeat(2)+(body||'').slice(0,1500)).toLowerCase();let best=null,bs=0;
+ for(const k in RULES){let sc=0;for(const w of RULES[k].split(' '))if(new RegExp('\\b'+w).test(h))sc++;if(sc>bs){bs=sc;best=k}}return bs>=2?best:'Unsorted'}
+function ensureB(n){let b=S.b.find(x=>x.n===n);if(!b){b={n,col:COL[S.b.length%COL.length],subs:[],open:false};S.b.push(b)}return b}
+function ensureS(b,n){if(n&&!b.subs.includes(n))b.subs.push(n)}
+function addConv(c,body){const id='c'+Math.random().toString(36).slice(2,9);const bn=classify(c.title,body);const b=ensureB(bn);
+ const yr=c.t?String(new Date(c.t).getFullYear()):'Undated';ensureS(b,yr);
+ S.c.push({id,title:c.title||'Untitled',t:c.t||0,src:c.src,bucket:bn,sub:yr,n:c.n||0});TEXT[id]=body;return id}
+/* parsers */
+function fromChatGPT(a){return a.filter(x=>x&&x.mapping).map(x=>{let msgs=[],id=x.current_node;const seen=new Set();
+ while(id&&x.mapping[id]&&!seen.has(id)){seen.add(id);const m=x.mapping[id].message;if(m&&m.author&&(m.author.role==='user'||m.author.role==='assistant')){const p=(m.content&&m.content.parts||[]).filter(v=>typeof v==='string').join('\n');if(p.trim())msgs.unshift({r:m.author.role,x:p})}id=x.mapping[id].parent}
+ return {title:x.title,t:(x.create_time||0)*1000,src:'ChatGPT',msgs}})}
+function fromClaude(a){return a.filter(x=>x&&x.chat_messages).map(x=>({title:x.name,t:Date.parse(x.created_at)||0,src:'Claude',msgs:x.chat_messages.map(m=>({r:m.sender==='human'?'user':'assistant',x:m.text||(m.content||[]).map(p=>p.text||'').join('\n')})).filter(m=>m.x.trim())}))}
+function parseJSON(txt,fname){let j;try{j=JSON.parse(txt)}catch(e){return null}if(!Array.isArray(j))j=j.conversations||[j];
+ let r=fromChatGPT(j);if(!r.length)r=fromClaude(j);if(!r.length)r=j.filter(x=>x&&(x.title||x.messages)).map(x=>({title:x.title||fname,t:Date.parse(x.date||x.created||'')||0,src:'JSON',msgs:(x.messages||[]).map(m=>({r:m.role||'user',x:String(m.content||m.text||'')}))}));return r}
+async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=u8.length-22;while(e>0&&dv.getUint32(e,true)!==0x06054b50)e--;
+ let n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true),out=[];
+ for(let i=0;i<n;i++){const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+  const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(!/(conversations[^\/]*\.json)$/.test(name))continue;
+  const lnl=dv.getUint16(off+26,true),lxl=dv.getUint16(off+28,true),ds=off+30+lnl+lxl,data=u8.subarray(ds,ds+cs);
+  let txt;if(meth===0)txt=new TextDecoder().decode(data);else{const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));txt=await new Response(s).text()}
+  out.push([name,txt])}return out}
+async function ingest(files){let total=0;
+ for(const f of files){try{let parts=[];
+  if(/\.zip$/i.test(f.name)){parts=await unzip(await f.arrayBuffer());if(!parts.length)toast('No conversations.json found in that zip')}
+  else parts=[[f.name,await f.text()]];
+  for(const [nm,txt] of parts){let convs;
+   if(/\.(txt|md)$/i.test(nm))convs=[{title:nm.replace(/\.\w+$/,''),t:f.lastModified,src:'Text',msgs:[{r:'assistant',x:txt}]}];else convs=parseJSON(txt,nm);
+   if(!convs){toast('Could not read '+nm);continue}
+   for(const c of convs){if(!c.msgs.length)continue;const body=c.msgs.map(m=>(m.r==='user'?'You: ':'AI: ')+m.x).join('\n\n').slice(0,40000);c.n=c.msgs.length;const id=addConv(c,body);await putT(id,body);total++}}
+ }catch(e){toast('Import problem: '+e.message)}}
+ S.b.forEach(b=>{if(!S.c.some(c=>c.bucket===b.n)&&b.n==='Unsorted')b.hide=true});save();render();toast('Imported '+total+' chats into buckets')}
+$('#imp').onclick=()=>$('#file').click();$('#file').onchange=e=>{ingest([...e.target.files]);e.target.value=''};
+document.body.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
+document.body.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();ingest([...e.dataTransfer.files])}});
+/* sample */
+function sample(){const T=[['Fix React useEffect infinite loop',0,'my useEffect keeps running forever and the api call spams the server. how do i fix this bug in react code'],['Python script to rename files',0,'write a python script to rename files in a folder'],['Deploy app to Cloudflare Workers',0,'how do i deploy my website app to cloud workers'],['SQL query for monthly revenue',1,'sql database query for monthly revenue by customer'],['Pricing for my IT consulting offer',1,'client pricing and invoice offer for my business'],['Cold email draft for local clients',1,'write an email draft to a client about marketing'],['Explain how Hawking radiation works',2,'explain the science research theory of hawking radiation'],['History of the Eritrean flag',2,'what is the history and meaning of the flag'],['Compare CRISPR vs base editing',2,'compare the difference between two science methods study'],['Suno lyrics: Trust the Believers',3,'write song lyrics for a gospel beat in suno'],['Video script for Shorts about AI',3,'script for a short video animation about ai'],['Album cover prompt ideas',3,'design art image cover ideas for album'],['7 day workout and meal plan',4,'health workout recipe diet plan'],['Gift ideas for my sister',4,'gift ideas family'],['Resume rewrite for helpdesk role',4,'rewrite my resume for a job interview'],['Blog post: why AI agents need a coordinator',5,'write a blog post essay about ai agents'],['Thread on liquid glass UI',5,'write a tweet thread post about design'],['Random question about parking',0,'where can i park']];
+ T.forEach((x,i)=>{const t=Date.now()-i*86400000*37;const body='You: '+x[2]+'\n\nAI: Sure. Here is a sample answer for "'+x[0]+'". (Demo chat for Chatshelf.)';const id=addConv({title:x[0],t,src:i%2?'ChatGPT':'Claude',n:2},body);putT(id,body)});save();render();toast('Loaded 18 demo chats')}
+/* render */
+function matches(c){if(!q)return true;const w=q.toLowerCase().split(/\s+/).filter(Boolean);const h=(c.title+' '+(TEXT[c.id]||'')).toLowerCase();return w.every(x=>h.includes(x))}
+function render(){const tr=$('#tree');
+ $('#stat').innerHTML='<span>'+S.c.length+' chats</span><span>·</span><span>'+S.b.length+' buckets</span>';
+ if(!S.c.length&&!S.b.length){tr.innerHTML='<div class="empty"><h2>Your chat history, finally tidy.</h2>Import your ChatGPT or Claude export (the .zip or conversations.json). Chats sort themselves into buckets and year subfolders. Everything stays on this device.<br><br><button class="ic pri" onclick="$(\'#imp\').click()">Import export</button><button class="ic" id="demo">Try demo chats</button></div>';$('#demo').onclick=sample;return}
+ tr.innerHTML=S.b.map((b,bi)=>{const list=S.c.filter(c=>c.bucket===b.n&&matches(c));if(q&&!list.length)return'';
+  const subs=[...new Set([...b.subs,...list.map(c=>c.sub).filter(Boolean)])].sort().reverse();const loose=list.filter(c=>!c.sub);
+  const row=c=>'<div class="cv '+(sel===c.id?'sel':'')+'" draggable="true" data-id="'+c.id+'"><span>'+esc(c.title)+'</span><i>'+(c.t?new Date(c.t).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'')+'</i></div>';
+  const op=b.open||q;
+  return '<div class="bk '+(op?'open':'')+'" data-b="'+bi+'"><div class="bh" data-tog><span class="car">▶</span><span class="dot" style="color:'+b.col+'"></span><b>'+esc(b.n)+'</b><span class="cnt">'+list.length+'</span><button class="mini" data-addsub title="New subfolder">+folder</button><button class="mini" data-ren title="Rename">✎</button></div><div class="bb">'+
+  subs.map(s=>{const sl=list.filter(c=>c.sub===s);if(q&&!sl.length)return'';const so=(b.so&&b.so[s]!==undefined?b.so[s]:true)||q;return '<div class="bk sf '+(so?'open':'')+'" data-b="'+bi+'" data-s="'+esc(s)+'"><div class="bh" data-togs><span class="car">▶</span><b>'+esc(s)+'</b><span class="cnt">'+sl.length+'</span></div><div class="bb">'+sl.map(row).join('')+'</div></div>'}).join('')+loose.map(row).join('')+'</div></div>'}).join('')}
+$('#tree').addEventListener('click',e=>{const bk=e.target.closest('.bk');if(!bk)return;const cv=e.target.closest('.cv');
+ if(cv){open(cv.dataset.id);return}
+ const b=S.b[bk.dataset.b];
+ if(e.target.closest('[data-addsub]')){const n=prompt('New subfolder name in "'+b.n+'"');if(n){ensureS(b,n.trim());b.open=true;save();render()}return}
+ if(e.target.closest('[data-ren]')){const n=prompt('Rename bucket',b.n);if(n&&n.trim()){S.c.forEach(c=>{if(c.bucket===b.n)c.bucket=n.trim()});b.n=n.trim();save();render()}return}
+ if(bk.classList.contains('sf')){const s=bk.dataset.s;b.so=b.so||{};b.so[s]=!bk.classList.contains('open');save();render();return}
+ b.open=!b.open;save();render()});
+/* drag move */
+let drag=null;
+$('#tree').addEventListener('dragstart',e=>{const c=e.target.closest('.cv');if(c){drag=c.dataset.id;e.dataTransfer.setData('text/plain',drag)}});
+$('#tree').addEventListener('dragover',e=>{const bk=e.target.closest('.bk');if(bk&&drag){e.preventDefault();document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));bk.classList.add('over')}});
+$('#tree').addEventListener('drop',e=>{const bk=e.target.closest('.bk');if(!bk||!drag)return;e.preventDefault();const c=S.c.find(x=>x.id===drag),b=S.b[bk.dataset.b];c.bucket=b.n;c.sub=bk.dataset.s||'';if(c.sub)ensureS(b,c.sub);b.open=true;drag=null;save();render();toast('Moved to '+b.n+(c.sub?' / '+c.sub:''))});
+$('#tree').addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+/* reader */
+async function open(id){sel=id;const c=S.c.find(x=>x.id===id);const body=TEXT[id]||await getT(id)||'';
+ const bopts=S.b.map(b=>'<option '+(b.n===c.bucket?'selected':'')+'>'+esc(b.n)+'</option>').join('');const cb=S.b.find(b=>b.n===c.bucket);
+ const sopts='<option value="">(no subfolder)</option>'+(cb?cb.subs:[]).map(s=>'<option '+(s===c.sub?'selected':'')+'>'+esc(s)+'</option>').join('');
+ const hl=t=>{let h=esc(t);if(q)q.split(/\s+/).filter(w=>w.length>1).forEach(w=>{h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')});return h};
+ const msgs=body.split(/\n\n(?=You: |AI: )/).map(m=>{const u=m.startsWith('You: ');return '<div class="m '+(u?'user':'assistant')+'">'+hl(m.replace(/^(You|AI): /,''))+'</div>'}).join('');
+ $('#rt').textContent=c.src+' · '+(c.t?new Date(c.t).toLocaleDateString():'undated');
+ $('#read').innerHTML='<div class="rh"><h2>'+esc(c.title)+'</h2><span style="color:var(--mu);font-size:13px">Move to</span><select id="mb">'+bopts+'</select><select id="ms">'+sopts+'</select><button class="ic" id="mn">+ new bucket</button></div>'+msgs;
+ $('#mb').onchange=e=>{c.bucket=e.target.value;c.sub='';save();render();open(id)};
+ $('#ms').onchange=e=>{c.sub=e.target.value;save();render();toast('Moved')};
+ $('#mn').onclick=()=>{const n=prompt('New bucket name');if(n&&n.trim()){const b=ensureB(n.trim());c.bucket=b.n;c.sub='';b.open=true;save();render();open(id)}};
+ $('#rp').classList.add('open');render()}
+$('#bk').onclick=()=>$('#rp').classList.remove('open');
+$('#s').oninput=e=>{q=e.target.value.trim();render()};
+$('#nb').onclick=()=>{const n=prompt('New bucket name');if(n&&n.trim()){ensureB(n.trim()).open=true;save();render()}};
+$('#rst').onclick=async()=>{if(confirm('Delete all imported chats from this device?')){S={b:[],c:[]};TEXT={};await clrT();save();sel=null;$('#read').innerHTML='';render()}};
+$('#exp').onclick=()=>{const o={};S.b.forEach(b=>{o[b.n]={};S.c.filter(c=>c.bucket===b.n).forEach(c=>{(o[b.n][c.sub||'(root)']=o[b.n][c.sub||'(root)']||[]).push(c.title)})});const bl=new Blob([JSON.stringify(o,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='chatshelf-buckets.json';a.click()};
+$('#ai').onclick=async()=>{const un=S.c.filter(c=>c.bucket==='Unsorted').slice(0,40);if(!un.length){toast('Nothing in Unsorted');return}toast('Asking AI…');
+ try{const r=await fetch('/api/sort',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({titles:un.map(c=>c.title),buckets:S.b.map(b=>b.n).filter(n=>n!=='Unsorted')})});const j=await r.json();if(j.error)throw new Error(j.error);
+  let k=0;un.forEach((c,i)=>{const n=j.result&&j.result[i];if(n&&n!=='Unsorted'){const b=ensureB(n);c.bucket=b.n;ensureS(b,c.sub);k++}});save();render();toast('AI placed '+k+' of '+un.length)}catch(e){toast('AI sort failed: '+e.message)}};
+(async()=>{(await allT()).length;const d=await idb;const t=d.transaction('t'),st=t.objectStore('t'),rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){TEXT[c.key]=c.value;c.continue()}};t.oncomplete=()=>render()})();
+render();
+</script></body></html>
