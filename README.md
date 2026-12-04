@@ -10,3 +10,7 @@ Live: https://is.gd/chatshelfapp
 - Single Cloudflare Worker
 
 `index.html` is the whole app. `build.mjs` bundles it into a worker with the `/api/sort` endpoint.
+
+## License
+
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
