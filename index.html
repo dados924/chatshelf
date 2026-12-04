@@ -157,4 +157,5 @@ $('#ai').onclick=async()=>{const un=S.c.filter(c=>c.bucket==='Unsorted').slice(0
   let k=0;un.forEach((c,i)=>{const n=j.result&&j.result[i];if(n&&n!=='Unsorted'){const b=ensureB(n);c.bucket=b.n;ensureS(b,c.sub);k++}});save();render();toast('AI placed '+k+' of '+un.length)}catch(e){toast('AI sort failed: '+e.message)}};
 (async()=>{(await allT()).length;const d=await idb;const t=d.transaction('t'),st=t.objectStore('t'),rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){TEXT[c.key]=c.value;c.continue()}};t.oncomplete=()=>render()})();
 render();
-</script></body></html>
+</script><footer style="text-align:center;padding:18px 12px;font:12px/1.4 system-ui,sans-serif;opacity:.7">Licensed under Apache 2.0</footer>
+</body></html>
